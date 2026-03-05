@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LynxNotdev apps</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+}
+
+.header{
+text-align:center;
+padding:20px;
+font-size:26px;
+font-weight:bold;
+}
+
+.topMenu{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+padding:15px;
+max-width:500px;
+margin:auto;
+}
+
+.bottomMenu{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+padding:15px;
+max-width:500px;
+margin:auto;
+}
+
+button{
+padding:14px;
+border:none;
+border-radius:12px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+transition:0.2s;
+}
+
+button:hover{
+opacity:0.85;
+transform:scale(0.97);
+}
+
+.game{background:#22c55e;}
+.ai{background:#2563eb;}
+.music{background:#1db954;}
+.adzan{background:#f59e0b;}
+.wa{background:#25D366;}
+.tele{background:#0088cc;}
+.tt{background:#111;}
+.ngl{background:#ff2d55;}
+.back{background:#374151;width:100%;margin-top:10px;}
+
+.screen{
+display:none;
+padding:15px;
+max-width:600px;
+margin:auto;
+}
+
+.active{display:block;}
+
+.card{
+background:#111827;
+padding:15px;
+border-radius:12px;
+margin-top:10px;
+}
+
+#chatBox{
+height:350px;
+overflow:auto;
+background:black;
+padding:10px;
+border-radius:10px;
+margin-bottom:10px;
+}
+
+.msgUser{
+background:#2563eb;
+padding:8px;
+border-radius:8px;
+margin:5px;
+max-width:80%;
+margin-left:auto;
+}
+
+.msgAI{
+background:#374151;
+padding:8px;
+border-radius:8px;
+margin:5px;
+max-width:80%;
+}
+
+.answerBtn{
+width:100%;
+margin:5px 0;
+background:#0891b2;
+}
+
+input{
+width:80%;
+padding:10px;
+border:none;
+border-radius:8px;
+}
+
+iframe,video{
+border:none;
+border-radius:15px;
+width:100%;
+}
+
+.adzanItem{
+background:#1f2937;
+padding:10px;
+border-radius:10px;
+margin:6px 0;
+font-size:18px;
+}
+
+/* intro video */
+#videoPopup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:black;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:999;
+}
+</style>
+</head>
+<body>
+
+<div class="header">LynxNotdev apps</div>
+
+<div id="topMenu" class="topMenu">
+<button class="game" onclick="openScreen('gameScreen')">🎮 Game IQ</button>
+<button class="ai" onclick="openScreen('aiScreen')">🤖 AI GPT</button>
+<button class="music" onclick="openScreen('musicScreen')">🎵 Music Player</button>
+<button class="adzan" onclick="loadAdzan()">🕌 Adzan</button>
+</div>
+
+<div id="bottomMenu" class="bottomMenu">
+<button class="wa" onclick="window.open('https://wa.me/628972317438')">WhatsApp</button>
+<button class="tele" onclick="window.open('https://t.me/LynxNotdev')">Telegram</button>
+<button class="tt" onclick="window.open('tiktok.com/@hanzzx375')">TikTok</button>
+<button class="ngl" onclick="window.open('https://ngl.link/lynxnotdev1')">NGL</button>
+</div>
+
+<!-- VIDEO DASHBOARD -->
+<div id="videoDashboard" style="max-width:600px;margin:auto;padding:15px">
+<h3>🎬 Lynx Video</h3>
+<video controls>
+<source src="https://files.catbox.moe/9l5i7n.mp4" type="video/mp4">
+</video>
+</div>
+
+<!-- INTRO VIDEO -->
+<div id="videoPopup">
+<video autoplay muted id="introVideo" style="max-width:500px">
+<source src="https://files.catbox.moe/9l5i7n.mp4">
+</video>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+<h2>Game IQ</h2>
+<div id="gameBox" class="card"></div>
+<button class="back" onclick="backMenu()">Kembali</button>
+</div>
+
+<!-- AI -->
+<div id="aiScreen" class="screen">
+<h2>AI GPT</h2>
+<div class="card">
+<div id="chatBox"></div>
+<input id="aiInput" placeholder="Tanya apa saja..." onkeypress="if(event.key==='Enter')sendGPT()">
+<button class="ai" onclick="sendGPT()">Kirim</button>
+</div>
+<button class="back" onclick="backMenu()">Kembali</button>
+</div>
+
+<!-- MUSIC -->
+<div id="musicScreen" class="screen">
+<h2>🎵 Music Player</h2>
+<div class="card">
+    <input id="musicInput" placeholder="Contoh: Nina Feast, Monokrom Tulus, Faded Alan Walker">
+    <button class="music" onclick="playMusic()" style="width:100%;">▶ Putar Lagu</button>
+    <div id="musicPlayer" style="margin-top:15px;min-height:120px;"></div>
+</div>
+<button class="back" onclick="backMenu()">Kembali</button>
+</div>
+
+<!-- ADZAN -->
+<div id="adzanScreen" class="screen">
+<h2>Waktu Adzan</h2>
+<div id="adzanBox" class="card"></div>
+<button class="back" onclick="backMenu()">Kembali</button>
+</div>
+
+<script>
+
+/* INTRO FIX */
+const intro = document.getElementById("introVideo");
+const videoPopup = document.getElementById("videoPopup");
+
+setTimeout(()=>{
+intro.pause();
+intro.currentTime=0;
+videoPopup.style.display="none";
+},5000);
+
+/* NAV */
+function openScreen(id){
+topMenu.style.display="none";
+bottomMenu.style.display="none";
+videoDashboard.style.display="none";
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function backMenu(){
+topMenu.style.display="grid";
+bottomMenu.style.display="grid";
+videoDashboard.style.display="block";
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+}
+
+/* GAME */
+let questions=[],current=0,score=0;
+function generateQuestions(){
+for(let i=0;i<60;i++){
+let a=Math.floor(Math.random()*20)+1;
+let b=Math.floor(Math.random()*20)+1;
+let correct=a+b;
+let options=[correct,correct+1,correct-1,correct+2];
+options.sort(()=>Math.random()-0.5);
+questions.push({q:`${a}+${b}`,correct,options});
+}}
+function showQuestion(){
+let q=questions[current];
+let html=`Soal ${current+1}/60<br>${q.q}<br>`;
+q.options.forEach(opt=>{
+html+=`<button class="answerBtn" onclick="answer(${opt})">${opt}</button>`;
+});
+gameBox.innerHTML=html;
+}
+function answer(val){
+if(val===questions[current].correct) score++;
+current++;
+if(current>=60){
+gameBox.innerHTML=`Selesai<br>Score: ${score}/60`;
+}else showQuestion();
+}
+generateQuestions();
+showQuestion();
+
+/* AI */
+function addMsg(text,type){
+let div=document.createElement("div");
+div.className=type==="user"?"msgUser":"msgAI";
+div.innerText=text;
+chatBox.appendChild(div);
+chatBox.scrollTop=chatBox.scrollHeight;
+}
+async function sendGPT(){
+let text=aiInput.value.trim();
+if(!text)return;
+addMsg(text,"user");
+aiInput.value="";
+addMsg("⏳ berpikir...","ai");
+try{
+let res=await fetch("https://api.siputzx.my.id/api/ai/joko?content="+encodeURIComponent(text));
+let data=await res.json();
+chatBox.lastChild.remove();
+addMsg(data.result || data.answer || "Ola saya adalah Lynxbot yang di buat oleh LynxNotdev, untuk sekarang saya belum bisa di gunakan karena masih banyak yang eror segera saya perbaiki #salam hanzzx/Lynx","ai");
+}catch{
+chatBox.lastChild.remove();
+addMsg("AI error","ai");
+}
+}
+
+/* SPOTIFY */
+// MUSIC PLAYER (FIXED - YouTube)
+async function playMusic(){
+    let q = document.getElementById("musicInput").value.trim();
+    if(!q) return alert("Masukkan nama lagu dulu bro!");
+
+    let player = document.getElementById('musicPlayer');
+    player.innerHTML = `<p style="text-align:center;padding:40px;color:#94a3b8;">🔍 Mencari "${q}" di YouTube...</p>`;
+
+    try{
+        let res = await fetch(`https://api.siputzx.my.id/api/s/youtube?query=` + encodeURIComponent(q));
+        let data = await res.json();
+
+        if(!data.status || !data.data || data.data.length === 0){
+            player.innerHTML = `<p style="color:#f87171;text-align:center;padding:30px;">❌ Lagu tidak ditemukan<br><small>Coba ketik judul + artis lebih jelas</small></p>`;
+            return;
+        }
+
+        let track = data.data[0];
+        let videoId = track.videoId || track.id;
+
+        player.innerHTML = `
+            <div style="background:#1f2937;padding:15px;border-radius:12px;margin-bottom:12px;">
+                <b style="color:#22d3ee;">${track.title}</b><br>
+                <small style="opacity:0.8;">${track.author ? (track.author.name || track.author) : 'YouTube'}</small>
+            </div>
+            <iframe width="100%" height="420" 
+                src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" 
+                frameborder="0" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                allowfullscreen></iframe>
+        `;
+    } catch(e){
+        player.innerHTML = `<p style="color:#f87171;text-align:center;padding:30px;">⚠️ Gagal memuat lagu, coba lagi</p>`;
+    }
+}
+
+/* ADZAN REALTIME */
+async function loadAdzan(){
+openScreen("adzanScreen");
+
+async function updateAdzan(){
+let res=await fetch("https://api.aladhan.com/v1/timingsByCity?city=Jakarta&country=Indonesia");
+let data=await res.json();
+let t=data.data.timings;
+
+function toMin(time){
+let [h,m]=time.split(":");
+return parseInt(h)*60+parseInt(m);
+}
+
+let now=new Date();
+let nowMin=now.getHours()*60+now.getMinutes();
+
+let prayers=[
+{name:"Subuh",time:t.Fajr,img:"https://files.catbox.moe/x31ue5.jpg"},
+{name:"Dzuhur",time:t.Dhuhr,img:"https://files.catbox.moe/x31ue5.jpg"},
+{name:"Ashar",time:t.Asr,img:"https://files.catbox.moe/x31ue5.jpg"},
+{name:"Maghrib",time:t.Maghrib,img:"https://files.catbox.moe/x31ue5.jpg"},
+{name:"Isya",time:t.Isha,img:"https://files.catbox.moe/x31ue5.jpg"}
+];
+
+let next=prayers.find(p=>toMin(p.time)>nowMin)||prayers[0];
+let remain=toMin(next.time)-nowMin;
+if(remain<0) remain+=1440;
+
+let h=Math.floor(remain/60);
+let m=remain%60;
+
+adzanBox.innerHTML=`
+<img src="${next.img}" style="width:100%;margin-bottom:10px;">
+<div style="font-size:22px;font-weight:bold;">🕌 Menuju ${next.name}</div>
+<div style="margin:10px 0;">⏳ ${h} jam ${m} menit lagi</div>
+<hr>
+<div class="adzanItem">🌅 Subuh — ${t.Fajr}</div>
+<div class="adzanItem">☀️ Dzuhur — ${t.Dhuhr}</div>
+<div class="adzanItem">🌤 Ashar — ${t.Asr}</div>
+<div class="adzanItem">🌇 Maghrib — ${t.Maghrib}</div>
+<div class="adzanItem">🌙 Isya — ${t.Isha}</div>
+`;
+}
+
+updateAdzan();
+setInterval(updateAdzan,30000);
+}
+
+</script>
+
+</body>
+</html>
